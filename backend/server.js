@@ -15,6 +15,9 @@ app.use(express.json());
 
 // Authentication routes (register, login, user profile)
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/games', require('./routes/gameRoutes'));
+app.use('/api/news', require('./routes/newsRoutes'));
+app.use('/api/wishlist', require('./routes/wishlistRoutes'));
 
 // Make sure that  route to confirm the API is running
 app.get('/', (req, res) => {
