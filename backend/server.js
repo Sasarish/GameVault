@@ -13,6 +13,9 @@ app.use(cors());
  // This will allow the server to read JSON request bodies
 app.use(express.json());
 
+// Authentication routes (register, login, user profile)
+app.use('/api/auth', require('./routes/authRoutes'));
+
 // Make sure that  route to confirm the API is running
 app.get('/', (req, res) => {
   res.json({ message: 'GameVault API is running' });
