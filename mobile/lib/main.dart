@@ -7,12 +7,21 @@ import 'package:gamevault/screens/admin/admin_dashboard_screen.dart';
 import 'package:gamevault/screens/auth/login_screen.dart';
 import 'package:gamevault/screens/home/home_screen.dart';
 import 'package:gamevault/screens/splash_screen.dart';
+import 'package:gamevault/providers/games_provider.dart';
 
 void main() {
   runApp(
-    //loadSavedLogin() reload previous session data
-    ChangeNotifierProvider(
-      create: (_) => AuthProvider()..loadSavedLogin(),
+    // MultiProvider handles several providers at once
+    MultiProvider(
+      providers: [
+        // Login state - this restrore the saved login details
+        ChangeNotifierProvider(create: (_) => AuthProvider()..loadSavedLogin()),
+
+        ChangeNotifierProxyProvider<AuthProvider, GamesProvider>(
+          create: (_) => GamesProvider(),
+          update: (_, auth, games) => games!..updateToken(auth.token),
+        ),
+      ],
       child: const GameVaultApp(),
     ),
   );
