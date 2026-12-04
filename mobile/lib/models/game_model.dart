@@ -1,3 +1,5 @@
+import 'package:gamevault/utils/format_utils.dart';
+
 // This file Represents single game, this will match the JSON returned by /api/games.
 class Game {
   final String id;
@@ -25,6 +27,8 @@ class Game {
     required this.purchaseUrl,
     required this.isUpcoming,
   });
+
+
 
   //Following function will builds a Game from the JSON map
   factory Game.fromJson(Map<String, dynamic> json) => Game(
@@ -60,14 +64,25 @@ class Game {
 
   // Text which will show on cards and the details page
   String get priceLabel => price == 0 ? 'Free' : '\$${price.toStringAsFixed(2)}';
+  String get releaseDateLabel => formatDate(releaseDate);
 
-  String get releaseDateLabel {
+  // Release date - remaining days
+  int? get daysUntilRelease {
     final date = releaseDate;
-    if (date == null) return 'TBA';
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
+    if (date == null) return null;
+    final now = DateTime.now();
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final target = DateTime.utc(date.year, date.month, date.day);
+    return target.difference(today).inDays;
+  }
+
+  // Countdown text displays on the Upcoming screen
+  String get countdownLabel {
+    final days = daysUntilRelease;
+    if (days == null) return 'Release date TBA';
+    if (days > 1) return 'In $days days';
+    if (days == 1) return 'Tomorrow';
+    if (days == 0) return 'Releases today';
+    return 'Out now';
   }
 }

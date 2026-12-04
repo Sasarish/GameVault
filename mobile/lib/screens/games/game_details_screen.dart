@@ -88,7 +88,7 @@ class GameDetailsScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Text(game.description, style: const TextStyle(height: 1.4)),
-                const SizedBox(height: 24)
+                const SizedBox(height: 24),
                 if (game.purchaseUrl.isNotEmpty)
                   PrimaryButton(
                     text: game.isUpcoming
