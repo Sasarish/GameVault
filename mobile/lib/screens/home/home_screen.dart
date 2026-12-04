@@ -1,10 +1,14 @@
-// Customer's main screen
+// The customer's main screen: bottom navigation between the tabs.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:gamevault/config/app_theme.dart';
 import 'package:gamevault/providers/games_provider.dart';
+import 'package:gamevault/providers/news_provider.dart';
+import 'package:gamevault/providers/wishlist_provider.dart';
 import 'package:gamevault/screens/games/all_games_screen.dart';
 import 'package:gamevault/screens/home/home_tab.dart';
+import 'package:gamevault/screens/upcoming/upcoming_screen.dart';
+import 'package:gamevault/screens/wishlist/wishlist_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,19 +20,22 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-
   final List<Widget> _tabs = const [
     HomeTab(),
     AllGamesScreen(),
-    _ComingSoonTab(title: 'Upcoming'),
-    _ComingSoonTab(title: 'Wishlist'),
+    UpcomingScreen(),
+    WishlistScreen(),
   ];
 
   @override
   void initState() {
     super.initState();
+    // Load games, news and wishlist
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<GamesProvider>().loadGames();
+      if (!mounted) return;
+      context.read<GamesProvider>().loadGames();
+      context.read<NewsProvider>().loadNews();
+      context.read<WishlistProvider>().loadWishlist();
     });
   }
 
@@ -57,20 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
               label: 'Wishlist'),
         ],
       ),
-    );
-  }
-}
-
-class _ComingSoonTab extends StatelessWidget {
-  final String title;
-
-  const _ComingSoonTab({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text('$title is coming in the next step')),
     );
   }
 }

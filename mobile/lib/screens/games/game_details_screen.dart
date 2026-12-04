@@ -1,9 +1,10 @@
-// Displays the full details of one game
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:gamevault/config/app_theme.dart';
 import 'package:gamevault/models/game_model.dart';
 import 'package:gamevault/widgets/primary_button.dart';
+import 'package:provider/provider.dart';
+import 'package:gamevault/providers/wishlist_provider.dart';
 
 class GameDetailsScreen extends StatelessWidget {
   final Game game;
@@ -32,10 +33,39 @@ class GameDetailsScreen extends StatelessWidget {
     }
   }
 
+  // This function will adds or removes the game from the wishlist
+  Future<void> _toggleWishlist(BuildContext context) async {
+    final wishlist = context.read<WishlistProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final wasSaved = wishlist.contains(game.id);
+
+    final success = await wishlist.toggle(game);
+
+    messenger.showSnackBar(SnackBar(
+      content: Text(success
+          ? (wasSaved ? 'Removed from wishlist' : 'Added to wishlist')
+          : (wishlist.errorMessage ?? 'Could not update your wishlist')),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final inWishlist = context.watch<WishlistProvider>().contains(game.id);
+
     return Scaffold(
-      appBar: AppBar(title: Text(game.title)),
+      appBar: AppBar(
+        title: Text(game.title),
+        actions: [
+          IconButton(
+            tooltip: inWishlist ? 'Remove from wishlist' : 'Add to wishlist',
+            icon: Icon(
+              inWishlist ? Icons.favorite : Icons.favorite_border,
+              color: inWishlist ? Colors.redAccent : null,
+            ),
+            onPressed: () => _toggleWishlist(context),
+          ),
+        ],
+      ),
       body: ListView(
         children: [
           // Large game image
