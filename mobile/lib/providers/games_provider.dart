@@ -96,4 +96,52 @@ class GamesProvider extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+
+  // Admin functions
+
+  Future<String?> addGame(Map<String, dynamic> data) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      final game = await _repository.createGame(token, data);
+      _games.insert(0, game);
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not save the game. Please try again.';
+    }
+  }
+
+  Future<String?> updateGame(String id, Map<String, dynamic> data) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      final updated = await _repository.updateGame(token, id, data);
+      final index = _games.indexWhere((g) => g.id == id);
+      if (index != -1) _games[index] = updated;
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not update the game. Please try again.';
+    }
+  }
+
+  Future<String?> deleteGame(String id) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      await _repository.deleteGame(token, id);
+      _games.removeWhere((g) => g.id == id);
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not delete the game. Please try again.';
+    }
+  }
 }

@@ -9,6 +9,7 @@ class AppTextField extends StatefulWidget {
   final bool isPassword;
   final TextInputType keyboardType;
   final String? Function(String?)? validator;
+  final int maxLines;
 
   const AppTextField({
     super.key,
@@ -18,6 +19,7 @@ class AppTextField extends StatefulWidget {
     this.isPassword = false,
     this.keyboardType = TextInputType.text,
     this.validator,
+    this.maxLines = 1,
   });
 
   @override
@@ -30,6 +32,7 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      maxLines: widget.isPassword ? 1 : widget.maxLines,
       controller: widget.controller,
       obscureText: widget.isPassword && _hidden,
       keyboardType: widget.keyboardType,
@@ -42,6 +45,7 @@ class _AppTextFieldState extends State<AppTextField> {
             ? IconButton(
           icon: Icon(_hidden ? Icons.visibility_off : Icons.visibility),
           onPressed: () => setState(() => _hidden = !_hidden),
+
         )
             : null,
         filled: true,

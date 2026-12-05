@@ -46,4 +46,52 @@ class NewsProvider extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+
+  //Admin functions
+
+  Future<String?> addNews(Map<String, dynamic> data) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      final article = await _repository.createNews(token, data);
+      _articles.insert(0, article);
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not save the article. Please try again.';
+    }
+  }
+
+  Future<String?> updateNews(String id, Map<String, dynamic> data) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      final updated = await _repository.updateNews(token, id, data);
+      final index = _articles.indexWhere((a) => a.id == id);
+      if (index != -1) _articles[index] = updated;
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not update the article. Please try again.';
+    }
+  }
+
+  Future<String?> deleteNews(String id) async {
+    final token = _token;
+    if (token == null) return 'You are not logged in.';
+    try {
+      await _repository.deleteNews(token, id);
+      _articles.removeWhere((a) => a.id == id);
+      notifyListeners();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    } catch (_) {
+      return 'Could not delete the article. Please try again.';
+    }
+  }
 }
