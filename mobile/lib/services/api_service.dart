@@ -10,6 +10,7 @@ class ApiException implements Exception {
   final String message;
   final int? statusCode;
   ApiException(this.message, {this.statusCode});
+  bool get isNetworkError => statusCode == null;
 
   @override
   String toString() => message;
@@ -51,6 +52,7 @@ class ApiService {
       final message = (data is Map && data['message'] != null)
           ? data['message'].toString()
           : 'Something went wrong';
+
       throw ApiException(message, statusCode: response.statusCode);
     } on SocketException {
       throw ApiException('Cannot reach the server. Check your connection.');
@@ -61,5 +63,6 @@ class ApiService {
     } on FormatException {
       throw ApiException('Unexpected response from the server.');
     }
+
   }
 }
