@@ -1,4 +1,5 @@
-// This file display Shows an image from a URL with a spinner while loading
+// This widget will shows an image from a URL
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gamevault/config/app_theme.dart';
 
@@ -10,18 +11,17 @@ class CoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.isEmpty) return _placeholder();
-    return Image.network(
-      url,
+    return CachedNetworkImage(
+      imageUrl: url,
       fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return Container(
-          color: AppTheme.background,
-          alignment: Alignment.center,
-          child: const CircularProgressIndicator(strokeWidth: 2),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) => _placeholder(),
+      // Spinner while the image loads
+      placeholder: (context, url) => Container(
+        color: AppTheme.background,
+        alignment: Alignment.center,
+        child: const CircularProgressIndicator(strokeWidth: 2),
+      ),
+      // Error Icon if it cannot be loaded and is not saved yet
+      errorWidget: (context, url, error) => _placeholder(),
     );
   }
 

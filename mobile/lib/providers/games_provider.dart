@@ -16,6 +16,10 @@ class GamesProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
+  // True = if the list came from the device, not the server
+  bool _isShowingSavedData = false;
+  bool get isShowingSavedData => _isShowingSavedData;
+
   // Already released games
   List<Game> get releasedGames => _games.where((g) => !g.isUpcoming).toList();
 
@@ -68,6 +72,7 @@ class GamesProvider extends ChangeNotifier {
   void updateToken(String? token) {
     if (token == _token) return;
     _token = token;
+    _isShowingSavedData = false;
     if (token == null) {
       // If user logged out, then all data will forget
       _games = [];
@@ -77,18 +82,30 @@ class GamesProvider extends ChangeNotifier {
   }
 
   // Loads the all games from the server
+  //If server connection failed, the saved copy stays on screen.
   Future<void> loadGames() async {
     final token = _token;
     if (token == null) return;
 
     _isLoading = true;
     _errorMessage = null;
+
+    // Displays the saved copy
+    if (_games.isEmpty) {
+      _games = await _repository.readCachedGames();
+    }
     notifyListeners();
 
     try {
+      // Refresh the saved copy refreshes the saved copy
       _games = await _repository.fetchGames(token);
+      _isShowingSavedData = false;
     } on ApiException catch (e) {
-      _errorMessage = e.message;
+      if (e.isNetworkError && _games.isNotEmpty) {
+        _isShowingSavedData = true;
+      } else {
+        _errorMessage = e.message;
+      }
     } catch (_) {
       _errorMessage = 'Could not load games. Please try again.';
     }
@@ -106,6 +123,7 @@ class GamesProvider extends ChangeNotifier {
       final game = await _repository.createGame(token, data);
       _games.insert(0, game);
       notifyListeners();
+      await _repository.saveCachedGames(_games);
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -122,6 +140,7 @@ class GamesProvider extends ChangeNotifier {
       final index = _games.indexWhere((g) => g.id == id);
       if (index != -1) _games[index] = updated;
       notifyListeners();
+      await _repository.saveCachedGames(_games);
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -137,6 +156,7 @@ class GamesProvider extends ChangeNotifier {
       await _repository.deleteGame(token, id);
       _games.removeWhere((g) => g.id == id);
       notifyListeners();
+      await _repository.saveCachedGames(_games);
       return null;
     } on ApiException catch (e) {
       return e.message;

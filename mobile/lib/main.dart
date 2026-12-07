@@ -10,6 +10,7 @@ import 'package:gamevault/screens/splash_screen.dart';
 import 'package:gamevault/providers/games_provider.dart';
 import 'package:gamevault/providers/news_provider.dart';
 import 'package:gamevault/providers/wishlist_provider.dart';
+import 'package:gamevault/providers/connectivity_provider.dart';
 
 void main() {
   runApp(
@@ -29,8 +30,9 @@ void main() {
         ),
         ChangeNotifierProxyProvider<AuthProvider, WishlistProvider>(
           create: (_) => WishlistProvider(),
-          update: (_, auth, wishlist) => wishlist!..updateToken(auth.token),
+            update: (_, auth, wishlist) => wishlist!..updateSession(auth.token, auth.user?.id),
         ),
+        ChangeNotifierProvider(create: (_) => ConnectivityProvider()),
       ],
       child: const GameVaultApp(),
     ),

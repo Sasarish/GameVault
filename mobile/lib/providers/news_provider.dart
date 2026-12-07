@@ -27,18 +27,24 @@ class NewsProvider extends ChangeNotifier {
     }
   }
 
+  // Loads the news = first show the saved copy, then refresh from the server
   Future<void> loadNews() async {
     final token = _token;
     if (token == null) return;
 
     _isLoading = true;
     _errorMessage = null;
+
+    if (_articles.isEmpty) {
+      _articles = await _repository.readCachedNews();
+    }
     notifyListeners();
 
     try {
       _articles = await _repository.fetchNews(token);
     } on ApiException catch (e) {
-      _errorMessage = e.message;
+      // Offline status = displays saved articles on screen
+      if (!(e.isNetworkError && _articles.isNotEmpty)) _errorMessage = e.message;
     } catch (_) {
       _errorMessage = 'Could not load news. Please try again.';
     }
@@ -56,6 +62,7 @@ class NewsProvider extends ChangeNotifier {
       final article = await _repository.createNews(token, data);
       _articles.insert(0, article);
       notifyListeners();
+      await _repository.saveCachedNews(_articles);
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -72,6 +79,7 @@ class NewsProvider extends ChangeNotifier {
       final index = _articles.indexWhere((a) => a.id == id);
       if (index != -1) _articles[index] = updated;
       notifyListeners();
+      await _repository.saveCachedNews(_articles);
       return null;
     } on ApiException catch (e) {
       return e.message;
@@ -87,6 +95,7 @@ class NewsProvider extends ChangeNotifier {
       await _repository.deleteNews(token, id);
       _articles.removeWhere((a) => a.id == id);
       notifyListeners();
+      await _repository.saveCachedNews(_articles);
       return null;
     } on ApiException catch (e) {
       return e.message;

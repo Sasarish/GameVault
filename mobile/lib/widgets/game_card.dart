@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:gamevault/config/app_theme.dart';
 import 'package:gamevault/models/game_model.dart';
+import 'package:gamevault/widgets/cover_image.dart';
 
 class GameCard extends StatelessWidget {
   final Game game;
@@ -26,7 +27,7 @@ class GameCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _buildCover(),
+                  CoverImage(url: game.coverImage),
                   if (game.isUpcoming)
                     Positioned(top: 8, left: 8, child: _buildBadge()),
                 ],
@@ -70,30 +71,6 @@ class GameCard extends StatelessWidget {
       ),
     );
   }
-
-  // This function will Shows the cover from its URLn error
-  Widget _buildCover() {
-    if (game.coverImage.isEmpty) return _buildPlaceholder();
-    return Image.network(
-      game.coverImage,
-      fit: BoxFit.cover,
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
-        return Container(
-          color: AppTheme.background,
-          alignment: Alignment.center,
-          child: const CircularProgressIndicator(strokeWidth: 2),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) => _buildPlaceholder(),
-    );
-  }
-
-  Widget _buildPlaceholder() => Container(
-    color: AppTheme.background,
-    alignment: Alignment.center,
-    child: const Icon(Icons.sports_esports, size: 40, color: AppTheme.textSecondary),
-  );
 
   Widget _buildBadge() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

@@ -5,6 +5,7 @@ import 'package:gamevault/models/game_model.dart';
 import 'package:gamevault/widgets/primary_button.dart';
 import 'package:provider/provider.dart';
 import 'package:gamevault/providers/wishlist_provider.dart';
+import 'package:gamevault/widgets/cover_image.dart';
 
 class GameDetailsScreen extends StatelessWidget {
   final Game game;
@@ -39,13 +40,15 @@ class GameDetailsScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final wasSaved = wishlist.contains(game.id);
 
-    final success = await wishlist.toggle(game);
+    final result = await wishlist.toggle(game);
 
-    messenger.showSnackBar(SnackBar(
-      content: Text(success
-          ? (wasSaved ? 'Removed from wishlist' : 'Added to wishlist')
-          : (wishlist.errorMessage ?? 'Could not update your wishlist')),
-    ));
+    final text = switch (result) {
+      WishlistChange.synced => wasSaved ? 'Removed from wishlist' : 'Added to wishlist',
+      WishlistChange.savedOffline =>
+      'Saved on this device. It will sync when you are back online.',
+      WishlistChange.failed => 'Could not update your wishlist',
+    };
+    messenger.showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -69,16 +72,7 @@ class GameDetailsScreen extends StatelessWidget {
       body: ListView(
         children: [
           // Large game image
-          SizedBox(
-            height: 320,
-            child: game.coverImage.isEmpty
-                ? _placeholder()
-                : Image.network(
-              game.coverImage,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => _placeholder(),
-            ),
-          ),
+          SizedBox(height: 320, child: CoverImage(url: game.coverImage)),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -137,9 +131,4 @@ class GameDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() => Container(
-    color: AppTheme.surface,
-    alignment: Alignment.center,
-    child: const Icon(Icons.sports_esports, size: 64, color: AppTheme.textSecondary),
-  );
 }
